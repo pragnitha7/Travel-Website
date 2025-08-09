@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/schema/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Travel Places</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="/css/path.css">
+    <link rel="stylesheet" href="/css/index.css">
+    <style>
+        header {
+            background-color: #225166;
+            color: rgb(252, 254, 254);
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 36px;
+            color:white;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #ebe8e8;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Travel Places</h1>
+        <nav>
+            <ul>
+                <li><a href="/">HOME</a></li>
+                <li><a href="/place">place</a></li>
+                <li><a href="/about-us">about-us</a></li>
+                <li th:if="${check == null}">
+                    <a href="/login">Login</a>
+                </li>
+                <li th:if="${check != null}">
+                    <a href="/profile">Profile</a>
+                </li>
+                <li th:if="${check != null}">
+                    <a href="/Booking">Booking</a>
+                </li>
+                <li th:if="${check != null}">
+                    <a href="/logout">logout</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+    <div class="container mt-5">
+        <div th:each="place : ${data}" class="place-container mb-4 border p-3 rounded shadow-sm bg-light">
+            <h2 th:text="${place.title}" class="h4"></h2>
+            <p th:text="${place.description}"></p>
+            <p>Total Cost: <span th:text="${place.totalCost}"></span></p>
+            <p>Number of Days: <span th:text="${place.Days}"></span></p>
+            
+            <h3>Images:</h3>
+            <div class="carousel-container">
+                <div class="carousel" id="imageCarousel" th:each="image, iterStat : ${place.images}">
+                    <img th:src="@{/uploads/places/{filename}(filename=${image.imgPath})}" 
+                         alt="Image not available" 
+                         class="${iterStat.index == 0 ? 'active' : ''}" /> <!-- Set first image as active -->
+                </div>
+            </div>
+
+            <!-- Dropdown Button -->
+            <div class="dropdown mt-3">
+                <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                    Options
+                </button>
+                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                    <a class="dropdown-item" href="#">Option 1</a>
+                    <a class="dropdown-item" href="#">Option 2</a>
+                    <a class="dropdown-item" href="#">Option 3</a>
+                </div>
+            </div>
+
+                <h4>Book This Place</h4>
+                <form th:action="@{/Booking/Payment/place/{placeId}(placeId=${place.placeId})}" method="get">
+                    <input type="hidden" th:name="bid" th:value="0" />
+                    <button type="submit" class="btn btn-success">Confirm Booking</button>
+                </form>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <!-- Custom JavaScript for automatic sliding -->
+    <script>
+        const carousel = document.getElementById('imageCarousel');
+        const images = carousel.getElementsByTagName('img');
+        let index = 0;
+
+        function slideImages() {
+            // Remove active class from current image
+            images[index].classList.remove('active');
+
+            // Move to the next image
+            index = (index + 1) % images.length; // Loop back to first image
+
+            // Add active class to new image
+            images[index].classList.add('active');
+
+            // Calculate offset and apply CSS transformation
+            const offset = -index * 100;
+            carousel.style.transform = `translateX(${offset}%)`;
+        }
+
+        // Automatically slide images every 3 seconds
+        setInterval(slideImages, 3000);
+    </script>
+
+</body>
+</html>
